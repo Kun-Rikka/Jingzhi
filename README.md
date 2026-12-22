@@ -49,7 +49,7 @@
 | C 页面与交互 | 走完手机端、键盘和断网流程，优化首次引导与反馈 | [页面](src/app.js)、[样式](styles/app.css) |
 | D 测试与评估 | 独立验算隐藏题，准备首答、重试与延迟复测记录 | [答案](data/checks.js)、[实验手册](docs/EXPERIMENT.md) |
 
-先看 [两周路线及协作方式](docs/TEAM.md)。让 AI 参与开发时，给它读 [AGENTS.md](AGENTS.md) 和对应方向的任务，**每人单独分支，一次只改一件事**。课程报告只写已验证的事实，贡献按实际提交、试用和修改记录填写。
+到 [GitHub Issues](https://github.com/Kun-Rikka/Jingzhi/issues) 认领 A 至 D 的任务。先看 [两周路线及协作方式](docs/TEAM.md)。让 AI 参与开发时，给它读 [AGENTS.md](AGENTS.md) 和对应方向的任务，**每人单独分支，一次只改一件事**。课程报告只写已验证的事实，贡献按实际提交、试用和修改记录填写。
 
 ## 开发与复现
 
