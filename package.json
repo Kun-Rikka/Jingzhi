@@ -1,0 +1,14 @@
+{
+  "name": "jingzhi",
+  "private": true,
+  "version": "0.1.0",
+  "description": "镜知 · 通过反向教学复习 C 语言错因",
+  "scripts": {
+    "test": "node --test tests/core.test.cjs",
+    "evaluate": "node scripts/evaluate.cjs",
+    "test:ui": "node tests/browser.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
