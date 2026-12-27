@@ -132,7 +132,7 @@
       `<p>把常犯的 C 语言错误教给小白。你需要解释问题、选择规则，再独立做一题。</p>
  <h3>01　从哪里开始？</h3><p>从学习台直接选专题，或录入一段出错的代码。分类器会从 27 条自编训练题里找近邻。先由你确认，才会写入画像。</p>
  <h3>02　小白真的学到了什么？</h3><p>输入说明后选一张规则卡。小白会执行有限的一组规则，先接受反例挑战，通过后再跑三道隐藏题。文字只做复盘，系统不会自动评价解释质量。</p>
- <h3>03　如何检验自己的理解？</h3><p>通过独立挑战后，48 小时再来做一道新题。重试不会抹掉首答。学习画像可导出匿名记录，实验室展示 9 道留出题的识别结果。</p>
+ <h3>03　如何检验自己的理解？</h3><p>通过独立挑战后，48 小时再来做一道新题。重试不会抹掉首答。学习画像可导出匿名记录，实验室里可以对比两组各 9 题的结果，点矩阵里的数字复核误判，也可以改写题意看投票如何变化。</p>
  <h3>04　数据存在哪里？</h3><p>同一浏览器、同一打开地址保存进度。共用电脑时请导出后清空本机进度。移除错题不影响已经完成的教学记录。</p>
  <div class="foot">${btn("close", "知道了", "solid")}</div>`,
     );
@@ -174,6 +174,22 @@
       store.lesson(state, topic);
       save();
       return navigate("teach");
+    }
+    if (a === "group") {
+      J.chooseGroup(v);
+      render(false);
+      return document.querySelector('[data-act="group:' + v + '"]').focus();
+    }
+    if (a === "cell") {
+      J.chooseCell(v);
+      render(false);
+      $("inspection").focus({ preventScroll: true });
+      return $("inspection").scrollIntoView({ block: "start" });
+    }
+    if (a === "remix") return modal("改写再测", J.remixForm(v));
+    if (a === "shorten") {
+      $("remix").elements.code.value = "int gap=1; if(d<gap) gap=d;";
+      return $("remix").requestSubmit();
     }
     if (a === "add") return enter();
     if (a === "guide") return guide();
@@ -237,6 +253,11 @@
     e.preventDefault();
     const f = e.target,
       d = Object.fromEntries(new FormData(f));
+    if (f.id === "remix") {
+      $("prediction").innerHTML = J.predictRemix(f.dataset.id, d.title, d.code);
+      $("prediction").scrollIntoView({ block: "nearest" });
+      return;
+    }
     if (f.getAttribute("id") === "entry") {
       if (!d.title.trim() || !d.code.trim())
         return modal(
