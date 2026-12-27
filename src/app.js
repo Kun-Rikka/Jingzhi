@@ -94,7 +94,7 @@
   }
   const dialog = $("dialog");
   function modal(title, html) {
-    dialog.innerHTML = `<div class="flex"><h2>${title}</h2>${btn("close", ic("close"), "iconbtn", 'aria-label="关闭弹窗"')}</div>${html}`;
+    dialog.innerHTML = `<div class="flex"><h2 id="modalTitle">${title}</h2>${btn("close", ic("close"), "iconbtn", 'aria-label="关闭弹窗"')}</div>${html}`;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
@@ -144,7 +144,10 @@
         ? J.teach(state, topic)
         : heading() +
           { home, book, profile: () => J.profile(state), lab: J.lab }[page]();
-    if (scroll) window.scrollTo(0, 0);
+    if (scroll) {
+      $("page").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   }
   function navigate(p) {
     page = p;
@@ -164,6 +167,13 @@
     const el = e.target.closest("[data-act]");
     if (!el) return;
     const [a, v] = el.dataset.act.split(":");
+    if (a === "workshop") {
+      const rule = $("teach")?.elements.rule.value || state.lessons[v]?.last || "old";
+      modal("反例工坊 · " + lessons[v].title, J.workshop.form(v, rule));
+      return J.workshop.run($("workshop"));
+    }
+    if (a === "seek") return J.workshop.run($("workshop"), true);
+    if (a === "step") return;
     if (a === "close") return dialog.close();
     if (a === "nav") {
       filter = "all";
@@ -225,7 +235,7 @@
     }
     if (a === "logcsv") return J.exportLog(state);
     if (a === "modelcsv") return J.exportModel();
-    if (page !== "teach") return;
+    if (page !== "teach" || !["phase", "retry", "newRound"].includes(a)) return;
     const l = state.lessons[topic];
     if (a === "phase") {
       l.phase = Number(v);
@@ -244,6 +254,7 @@
     render();
   });
   document.addEventListener("input", (e) => {
+    if (e.target.form?.id === "workshop") $("trial").textContent = "";
     if (e.target.name === "note" && page === "teach") {
       state.lessons[topic].note = e.target.value;
       save();
@@ -253,6 +264,7 @@
     e.preventDefault();
     const f = e.target,
       d = Object.fromEntries(new FormData(f));
+    if (f.id === "workshop") return J.workshop.run(f);
     if (f.id === "remix") {
       $("prediction").innerHTML = J.predictRemix(f.dataset.id, d.title, d.code);
       $("prediction").scrollIntoView({ block: "nearest" });
@@ -305,5 +317,5 @@
       page = "teach";
     }
   } catch {}
-  render();
+  render(false);
 })(globalThis.JZ);

@@ -12,6 +12,41 @@
   --side: 216px;
   color-scheme: light;
 }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#page:focus {
+  outline: none;
+}
+#page:focus-visible h1:not(.sr) {
+  text-decoration-color: var(--sea);
+}
+.bai { height: auto; }
+#trial:not(:empty), .tryout { margin-top: 14px; }
+#stepper {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+#stepper button {
+  min-width: 40px;
+  min-height: 40px;
+}
+button:disabled {
+  cursor: default;
+  opacity: .4;
+}
+.stepvalue {
+  background: var(--deep);
+  color: #fff;
+  padding: 12px;
+  border-radius: 9px;
+  font-family: Consolas, monospace;
+}
 body {
   margin: 0;
   background: var(--bg);

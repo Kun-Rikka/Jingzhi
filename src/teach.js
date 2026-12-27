@@ -1,7 +1,7 @@
 (function (J) {
   const { ic, esc, btn, date, lessons, bai, store } = J;
   function track(l) {
-    return `<ol class="steps">${["发现问题", "教给小白", "小白验收", "独立挑战", "48 小时复测"].map((x, i) => `<li class="${l.phase > i ? "done" : l.phase === i ? "here" : ""}"><b>${l.phase > i ? ic("check", 14) : i + 1}</b>${x}</li>`).join("")}</ol>`;
+    return `<ol class="steps">${["发现问题", "教给小白", "小白验收", "独立挑战", "48 小时复测"].map((x, i) => `<li ${l.phase === i ? 'aria-current="step"' : ""} class="${l.phase > i ? "done" : l.phase === i ? "here" : ""}"><b>${l.phase > i ? ic("check", 14) : i + 1}</b>${x}</li>`).join("")}</ol>`;
   }
   function snippet(s) {
     return `<div class="code"><div class="file"><span>练习片段.c</span><span>C</span></div><pre>${s.code.map((v, i) => `<code class="${i === s.highlight ? "wrong" : ""}"><em>${i + 1}</em>${esc(v).replace(/\b(int|double|for|if)\b/g, "<strong>$1</strong>")}</code>`).join("")}</pre></div>`;
@@ -16,22 +16,25 @@
  <label class="field">${esc(q.calc)}<input type="number" name="calc" step="any" placeholder="输入数字" required></label>
  <button class="solid">提交答案 ${ic("next", 17)}</button></form></div>`;
   }
+  function workshop(id) {
+    return btn("workshop:" + id, ic("lab", 16) + " 自己试一组输入", "text tryout");
+  }
   function teach(state, id) {
     const l = store.lesson(state, id),
       s = lessons[id],
       r = J.trace(id, "old", s.demo),
       tr = l.last ? J.trial(id, l.last) : null;
-    const head = `<div class="flex">${btn("nav:home", ic("back", 17) + " 返回学习台", "text")}<span>${J.chip(id)}　<span class="muted">第 ${l.round} 轮</span></span></div>${track(l)}`;
-    const before = `<div class="panel"><span class="over">小白的作业</span><h2>${esc(s.goal)}</h2>${snippet(s)}${run(r, "原来的计算过程")}</div>`;
+    const head = `<h1 class="sr">${s.title} · 教学台</h1><div class="flex">${btn("nav:home", ic("back", 17) + " 返回学习台", "text")}<span>${J.chip(id)}　<span class="muted">第 ${l.round} 轮</span></span></div>${track(l)}`;
+    const before = `<div class="panel"><span class="over">小白的作业</span><h2>${esc(s.goal)}</h2>${snippet(s)}${run(r, "原来的计算过程")}${workshop(id)}</div>`;
     if (l.phase === 0)
       return (
         head +
-        `<div class="twocol">${before}<div class="panel ask">${bai}<h2>“${esc(s.why)}”</h2><p>请找出高亮位置的问题。下一步，先向小白解释原因，再用规则卡验证你的想法。</p>${btn("phase:1", "我来教你 " + ic("next"), "solid")}</div></div>`
+        `<div class="twocol">${before}<div class="panel ask">${bai}<h2>“${esc(s.why)}”</h2><p>先看高亮行和计算过程，再用自己的话解释原因。选一条规则教给小白，看看它能否经受住反例。</p>${btn("phase:1", "我来教你 " + ic("next"), "solid")}</div></div>`
       );
     if (l.phase === 1)
       return (
         head +
-        `<div class="twocol">${tr ? `<div class="panel"><span class="over">试算结果</span><h2>${esc(s.tips[l.last])}</h2>${run(tr.demo, "原题")}${run(tr.counter, "再试一组输入")}</div>` : before}
+        `<div class="twocol">${tr ? `<div class="panel"><span class="over">试算结果</span><h2>${esc(s.tips[l.last])}</h2>${run(tr.demo, "原题")}${run(tr.counter, "再试一组输入")}${workshop(id)}</div>` : before}
  <div class="panel"><h2>用你的话教小白</h2><form id="teach"><label class="field">你觉得原来的做法为什么会错？<textarea name="note" placeholder="试着说清楚，哪种输入会出问题？" required minlength="4" maxlength="600">${esc(l.note)}</textarea></label>
  <small>说明仅供复盘。小白会按下面选中的规则计算。</small>
  <h3>教它哪条规则？</h3>${s.rules.map(([key, title, src]) => `<label class="option"><input type="radio" name="rule" value="${key}" required ${key === l.last ? "checked" : ""}><span>${esc(title)}<code>${esc(src)}</code></span></label>`).join("")}
