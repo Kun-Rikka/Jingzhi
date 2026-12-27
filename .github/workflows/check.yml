@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   regression:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 的浏览器包支持 24.04，避免 latest 漂到不兼容的镜像。
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
