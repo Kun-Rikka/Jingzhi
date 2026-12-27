@@ -25,10 +25,17 @@
         ["patch", "把起点调低到 −100", "int best = -100;"],
         ["first", "用数组首元素，随后从第二项比起", "int best = a[0];"],
         ["old", "保留 0，只在发现更大值时更新", "int best = 0;"],
+        [
+          "skipLast",
+          "首元素作初值，却只比较到倒数第二项",
+          "int best = a[0]; /* 随后 i < n - 1 */",
+        ],
       ],
       tips: {
         patch: "这组数都小于 −100。先想想，起点可不可以直接从输入里拿？",
         old: "全为负数时，每次比较都保留 0，可它并不在数组里。",
+        skipLast:
+          "首元素已经参与后，省掉的这一次究竟是重复比较，还是一个尚未见过的新元素？请用只有两项的数组列出实际比较的下标。",
       },
       quiz: {
         text: "换个方向，找最低价格。非空数组为 {12, 7, 19}。哪段初始化适用于任何非空价格数组？",
@@ -80,10 +87,13 @@
         ["old", "从 0 出发，包含 n", "i <= n"],
         ["patch", "在最后一项之前停下", "i < n - 1"],
         ["stop", "碰到 n 就停下", "i < n"],
+        ["fixedThree", "把本轮数组长度 3 直接写进循环", "i < 3"],
       ],
       tips: {
         patch: "少走了一次。只有一个元素时，连下标 0 都不会访问。",
         old: "长度是元素个数。从 0 数起，第 n 个元素的下标只有 n − 1。",
+        fixedThree:
+          "把 n = 1 代入这条规则，卡片里的数字 3 会自己变成 1 吗？请逐项写下它仍会访问的下标，再检查这些下标是否都存在。",
       },
       quiz: {
         text: "for (int p = 0; p < size; ++p) 从头打印数组。当 size = 5，最后一次合法访问是？",
@@ -125,10 +135,17 @@
         ["cast", "在除法前转换一个操作数", "(double)total / n"],
         ["patch", "等除完以后再转换", "(double)(total / n)"],
         ["old", "直接把整数商赋给 double", "double avg = total / n;"],
+        [
+          "scale10",
+          "先乘 10 做整数除法，再除以 10.0",
+          "total * 10 / n / 10.0",
+        ],
       ],
       tips: {
         patch: "括号里的整数除法先执行。转换已经截断的商，无法找回小数部分。",
         old: "等号右边的两个操作数都是整数，先得到整数商，才会给 double 变量赋值。",
+        scale10:
+          "70 / 4 得到整数 17 时，哪一部分已经丢失了？如果原来的商有两位小数，最后再除以 10.0 能把丢失的部分找回来吗？",
       },
       quiz: {
         text: "int ok = 3, total = 8; 要计算小数形式的通过率，哪种写法正确？",
@@ -158,10 +175,15 @@
       expected,
       label;
     if (id === "extreme") {
-      let best = rule === "first" ? input[0] : rule === "patch" ? -100 : 0;
+      let best = rule === "patch" ? -100 : 0;
+      if (rule === "first" || rule === "skipLast") best = input[0];
       steps.push("起点 " + best);
       input.forEach((v, i) => {
-        if (i === 0 && rule === "first") return;
+        if (
+          (i === 0 && (rule === "first" || rule === "skipLast")) ||
+          (rule === "skipLast" && i === input.length - 1)
+        )
+          return;
         best = Math.max(best, v);
         steps.push("与 " + v + " 比 → " + best);
       });
@@ -169,8 +191,10 @@
       expected = Math.max(...input);
       label = "{ " + input.join(", ") + " }";
     } else if (id === "bounds") {
-      const end =
-        rule === "stop" ? input : rule === "patch" ? input - 1 : input + 1;
+      let end = input + 1;
+      if (rule === "stop") end = input;
+      if (rule === "patch") end = input - 1;
+      if (rule === "fixedThree") end = 3;
       label = "n = " + input;
       for (let i = 0; i < end; i++)
         steps.push("a[" + i + "]" + (i >= input ? " 越界" : ""));
@@ -183,12 +207,23 @@
       const [a, b] = input;
       expected = a / b;
       label = a + " / " + b;
-      value = rule === "cast" ? Number(a) / b : Math.trunc(a / b);
-      steps.push(
-        rule === "cast" ? "先把 " + a + " 转成浮点数" : "先做整数除法",
-        "商为 " + value,
-        "存入 double 为 " + value,
-      );
+      if (rule === "scale10") {
+        const scaled = a * 10,
+          whole = Math.trunc(scaled / b);
+        value = whole / 10;
+        steps.push(
+          "先算 " + a + " × 10 = " + scaled,
+          "整数除法 " + scaled + " / " + b + " = " + whole,
+          "再除以 10.0，存入 double 为 " + value,
+        );
+      } else {
+        value = rule === "cast" ? Number(a) / b : Math.trunc(a / b);
+        steps.push(
+          rule === "cast" ? "先把 " + a + " 转成浮点数" : "先做整数除法",
+          "商为 " + value,
+          "存入 double 为 " + value,
+        );
+      }
     }
     return { steps, value, expected, label, pass: value === expected };
   }
