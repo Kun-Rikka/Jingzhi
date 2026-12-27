@@ -35,8 +35,11 @@
       return (
         head +
         `<div class="twocol">${tr ? `<div class="panel"><span class="over">试算结果</span><h2>${esc(s.tips[l.last])}</h2>${run(tr.demo, "原题")}${run(tr.counter, "再试一组输入")}${workshop(id)}</div>` : before}
- <div class="panel"><h2>用你的话教小白</h2><form id="teach"><label class="field">你觉得原来的做法为什么会错？<textarea name="note" placeholder="试着说清楚，哪种输入会出问题？" required minlength="4" maxlength="600">${esc(l.note)}</textarea></label>
- <small>说明仅供复盘。小白会按下面选中的规则计算。</small>
+ <div class="panel"><h2>用你的话教小白</h2><form id="teach"><label class="field">为什么会错？你会怎么改？<textarea name="note" placeholder="说明哪种输入会出错。可另起一行，用「做法：」写出你的规则。" required minlength="4" maxlength="600">${esc(l.note)}</textarea></label>
+ <div class="suggestion">
+  ${btn("suggest", ic("sparks", 16) + " 从解释匹配规则", "text")}
+  <div id="proposal" role="status"><small>选用本地文字匹配，或直接选卡。只执行你确认的规则。</small></div>
+ </div>
  <h3>教它哪条规则？</h3>${s.rules.map(([key, title, src]) => `<label class="option"><input type="radio" name="rule" value="${key}" required ${key === l.last ? "checked" : ""}><span>${esc(title)}<code>${esc(src)}</code></span></label>`).join("")}
  <div class="actions"><button class="solid">${tr ? "再教一次" : "试试这条规则"} ${ic("next", 17)}</button>${btn("phase:0", "回看原题", "text")}</div></form></div></div>`
       );

@@ -155,7 +155,7 @@
       "镜知使用指南",
       `<p>把常犯的 C 语言错误教给小白。你需要解释问题、选择规则，再独立做一题。</p>
  <h3>01　从哪里开始？</h3><p>从学习台直接选专题，或录入一段出错的代码。分类器会从 27 条自编训练题里找近邻。先由你确认，才会写入画像。</p>
- <h3>02　小白真的学到了什么？</h3><p>输入说明后选一张规则卡。小白会执行有限的一组规则，先接受反例挑战，通过后再跑三道隐藏题。文字只做复盘，系统不会自动评价解释质量。</p>
+ <h3>02　小白真的学到了什么？</h3><p>输入说明后选一张规则卡。小白会执行有限的一组规则，先接受反例挑战，通过后再跑三道隐藏题。你也可以用「做法：」单独写一行，让本地检索推荐规则卡。文字相似度只说明说法相近，系统不会给解释打分。</p>
  <h3>03　如何检验自己的理解？</h3><p>通过独立挑战后，48 小时再来做一道新题。重试不会抹掉首答。学习画像可导出匿名记录，实验室里可以对比两组各 9 题的结果，点矩阵里的数字复核误判，也可以改写题意看投票如何变化。</p>
  <h3>04　数据存在哪里？</h3><p>同一浏览器、同一打开地址保存进度。共用电脑时请导出后清空本机进度。移除错题不影响已经完成的教学记录。</p>
  <div class="foot">${btn("close", "知道了", "solid")}</div>`,
@@ -191,6 +191,24 @@
     const el = e.target.closest("[data-act]");
     if (!el) return;
     const [a, v] = el.dataset.act.split(":");
+    if (a === "suggest") {
+      const match = J.suggest(topic, $("teach").elements.note.value);
+      if (!match) {
+        $("proposal").textContent = "暂时无法确定。可另起一行，用「做法：」写一句具体操作，或直接选卡。";
+        return;
+      }
+      const title = lessons[topic].rules.find(([key]) => key === match.key)[1];
+      $("proposal").innerHTML = `<p>最像「${esc(match.example)}」（相似度 ${(100 * match.score).toFixed(1)}%）。匹配到的规则也可能是错的。</p>
+        <b>${esc(title)}</b>${btn("accept:" + match.key, "选中这张卡", "ghost small")}`;
+      return;
+    }
+    if (a === "accept") {
+      const choice = Array.from($("teach").elements.rule).find((input) => input.value === v);
+      choice.checked = true;
+      choice.focus();
+      $("proposal").textContent = "已选中，你还可以换卡。提交后才会试算。";
+      return;
+    }
     if (a === "workshop") {
       const rule = $("teach")?.elements.rule.value || state.lessons[v]?.last || "old";
       modal("反例工坊 · " + lessons[v].title, J.workshop.form(v, rule));
@@ -279,10 +297,12 @@
     render();
   });
   document.addEventListener("input", (e) => {
+    if (e.target.name === "rule") $("proposal").textContent = "";
     if (e.target.form?.id === "entry") e.target.setCustomValidity("");
     if (e.target.form?.id === "remix") $("prediction").textContent = "文本已修改，请重新预测。";
     if (e.target.form?.id === "workshop") $("trial").textContent = "";
     if (e.target.name === "note" && page === "teach") {
+      $("proposal").textContent = "";
       state.lessons[topic].note = e.target.value;
       save();
     }

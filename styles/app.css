@@ -37,6 +37,17 @@ button:disabled {
   cursor: default;
   opacity: .4;
 }
+.suggestion {
+  padding: 12px 14px;
+  background: #f0f5ff;
+  border-radius: 12px;
+}
+#proposal {
+  color: #435775;
+  font-size: 13px;
+}
+#proposal:not(:empty) { margin-top: 6px; }
+#proposal b { display: block; margin: 8px 0; }
 .stepvalue {
   background: var(--deep);
   color: #fff;
