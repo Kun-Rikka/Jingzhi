@@ -79,6 +79,7 @@
   font-size: 13px;
   white-space: normal;
 }
+.matrix th span { display: inline-block; }
 .matrix th:first-child { width: 22%; }
 .matrix th { font-weight: 500; }
 .matrix td { background: #f3f6fa; color: #617088; }

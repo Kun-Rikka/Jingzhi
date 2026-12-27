@@ -64,7 +64,7 @@
   function matrixView(matrix) {
     const cols = topics.concat("unknown");
     return `<div class="matrix"><table><caption>横向看每类题被模型分到了哪里，点数字筛选</caption>
-      <thead><tr><th scope="col">标注 ↓　预测 →</th>${cols.map((t) => `<th scope="col">${label(t)}</th>`).join("")}</tr></thead>
+      <thead><tr><th scope="col"><span>标注 ↓</span> <span>预测 →</span></th>${cols.map((t) => `<th scope="col">${label(t)}</th>`).join("")}</tr></thead>
       <tbody>${topics.map((a) => `<tr><th scope="row">${label(a)}</th>${cols.map((b) => {
         const value = matrix[a][b] || 0, key = a + "-" + b;
         const desc = `标注为${label(a)}，预测为${label(b)}，${value}题`;

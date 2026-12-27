@@ -10,28 +10,34 @@
     draft = null,
     timer;
   const menu = {
-    home: ["学习台", "home", "从一道错题开始，把你的思路讲给小白听。"],
+    home: ["学习台", "home", "把错题讲给小白，再独立解决一道新题。"],
     book: ["错题本", "book", "记录没想通的代码，找到反复出现的错误。"],
     profile: ["学习画像", "stats", "把小白的进步和你的独立表现分开看。"],
     lab: ["实验室", "lab", "看看分类器学到了什么，又在哪里犯了错。"],
   };
   function sidebar() {
-    $("sidebar").innerHTML =
-      `<button class="brand" data-act="nav:home"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="13" fill="#0a725b"/><path d="M8 21Q8 14 15 14H25Q32 14 32 21V23Q32 30 25 30H15Q8 30 8 23Z" stroke="white" stroke-width="2.4"/><path d="M16 20v4m8-4v4M20 14v-4" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="9" r="2.5" fill="#ffc553"/></svg><span>镜知<small>JINGZHI</small></span></button>
- <section><div class="navlabel">学习空间</div><nav>${Object.entries(menu)
-   .map(([id, [title, s]]) =>
-     btn(
-       "nav:" + id,
-       ic(s, 21) + title,
-       "navbtn " + (id === (page === "teach" ? "home" : page) ? "active" : ""),
-     ),
-   )
-   .join("")}</nav></section>
- <div class="bottom">${btn("guide", ic("help") + " 使用指南", "navbtn")}<div class="account"><span class="avatar">${ic("user", 20)}</span><div>本地学习者<small>进度保存在浏览器</small></div></div></div>`;
+    const learned = ids.filter(id => state.lessons[id]?.phase >= 4).length;
+    const due = ids.filter(id => state.lessons[id]?.phase === 4 && state.lessons[id].due <= Date.now());
+    const active = page === "teach" ? "home" : page;
+    $("sidebar").innerHTML = `
+      <button class="brand" data-act="nav:home" aria-label="镜知学习台"><img width="43" height="43" src="assets/mark.svg" alt=""><span>镜知<small>JINGZHI</small></span></button>
+      <section><div class="navlabel">学习空间</div>
+        <nav aria-label="学习空间">${Object.entries(menu).map(([id, [title, s]]) =>
+          btn("nav:" + id, ic(s, 20) + title, "navbtn " + (id === active ? "active" : ""),
+            id === active ? 'aria-current="page"' : "")).join("")}</nav>
+      </section>
+      <div class="bottom">
+        <button class="goal" data-act="nav:profile" aria-label="查看学习画像与复测进度">
+          <span class="ring" style="--arc:${learned / ids.length * 360}deg"><b>${learned}/${ids.length}</b></span>
+          <span>独立挑战<small>${due.length ? due.length + " 项待复测" : "已通过专题"}</small></span>
+        </button>
+        ${btn("guide", ic("help") + " 使用指南", "navbtn", 'aria-label="使用指南"')}
+        <div class="account"><span class="avatar">${ic("user", 19)}</span><div>本地学习者<small>仅存于此浏览器</small></div></div>
+      </div>`;
   }
   function heading() {
     const [title, , desc] = menu[page];
-    return `<header class="flex"><div><h1>${title}</h1><p>${desc}</p></div>${btn(page === "lab" ? "guide" : "add", page === "lab" ? ic("help") + " 实验说明" : ic("plus") + " 录入错题", "solid")}</header>`;
+    return `<header class="flex"><div><h1>${title}</h1><p>${desc}</p></div>${btn(page === "lab" ? "guide" : "add", page === "lab" ? ic("help") + " 使用指南" : ic("plus") + " 录入错题", "solid")}</header>`;
   }
   function recommended() {
     return (
@@ -42,36 +48,53 @@
       ids.find((t) => state.lessons[t]?.phase < 4) ||
       state.records.map((r) => r.id).find((t) => !state.lessons[t]) ||
       ids.find((t) => !state.lessons[t]) ||
-      "extreme"
+      ids.filter(t => state.lessons[t]?.phase === 4).sort((a, b) =>
+        state.lessons[a].due - state.lessons[b].due)[0] || "extreme"
     );
   }
   function home() {
-    const id = recommended(),
-      s = lessons[id],
-      l = state.lessons[id];
-    const action = !l
-      ? "开始教学"
-      : l.phase === 4 && Date.now() >= l.due
-        ? "开始复测"
-        : l.phase >= 4
-          ? "查看成绩"
-          : "继续学习";
-    return `<section class="hero"><div class="pitch"><div class="ribbon">${ic("sparks", 16)} ${l ? "继续练习" : "推荐练习"} <span></span> C 语言</div>
- <h2>${s.headline}</h2><p>${s.prompt}</p>${btn("open:" + id, action + ic("next"), "start")}</div><div class="drawing">${bai}</div></section>
- <div class="sectionHead"><h2>练习专题</h2><small>已通过独立挑战　${ids.filter((k) => state.lessons[k]?.phase >= 4).length} / 3</small></div>
- <div class="three">${ids
-   .map((k) => {
-     const item = lessons[k],
-       stage = state.lessons[k]?.phase || 0;
-     return btn(
-       "open:" + k,
-       `<div class="flex">${icon(k)}<small class="${stage >= 4 ? "green" : ""}">${J.summary(state, k)}</small></div><h3>${item.title}</h3><p>${item.desc}</p><div class="cardfoot"><div class="meter">${[0, 1, 2, 3].map((n) => `<i class="${stage > n ? "on" : ""}"></i>`).join("")}</div>${ic("next")}</div>`,
-       "course",
-     );
-   })
-   .join("")}</div>
- <div class="sectionHead"><h2>最近错题</h2>${btn("nav:book", "全部错题 " + ic("right", 15), "text")}</div>
- ${state.records.length ? list(state.records.slice(0, 3)) : `<div class="first"><span class="tile teal">${ic("book", 23)}</span><div><b>把自己的错题交给小白</b><p>粘贴一段 C 代码，看看它和哪些错误相似。</p></div>${btn("sample", "试用示例 " + ic("next", 16), "text")}</div>`}`;
+    const id = recommended(), s = lessons[id], l = state.lessons[id];
+    const ready = l?.phase === 4 && l.due <= Date.now();
+    const action = !l ? "开始教学" : ready ? "开始复测" : l.phase >= 4 ? "查看成绩" : "继续学习";
+    const ribbon = !l ? "推荐练习" : ready ? "到期复测" : J.summary(state, id);
+    const next = [
+      s.prompt,
+      "选一条规则教给小白，再换一组输入，检验你的想法。",
+      "小白通过了 3 道新题。轮到你了，独立解决一道变式题。",
+      "你的挑战还没完成，回来用自己的方法解决这道题。",
+      ready ? "48 小时已过。换一道题，看看你还能不能用上当时的思路。"
+            : "独立挑战已通过。复测将在 " + (l?.due ? date(l.due) : "") + " 开放。",
+      "你和小白都完成了这一轮。可以查看记录，或开启新一轮。",
+    ];
+    const due = ids.filter(k => state.lessons[k]?.phase === 4);
+    const trials = state.log.filter(e => e.kind === "teach").length;
+    return `<section class="hero">
+      <div class="pitch">
+        <div class="ribbon">${ic("sparks", 16)} ${ribbon}<span></span>${s.title}</div>
+        <h2>${esc(s.headline)}</h2><p>${esc(next[l?.phase || 0])}</p>
+        <div class="actions">${btn("open:" + id, action + ic("next", 18), "start")}
+        ${btn("workshop:" + id, ic("lab", 17) + " 反例工坊", "worklink")}</div>
+      </div>
+    </section>
+    <div class="sectionHead"><h2>练习专题</h2><small>${ic("layers",15)} C 语言基础 · ${ids.length} 个专题</small></div>
+    <div class="three">${ids.map((k, i) => {
+      const item = lessons[k], stage = state.lessons[k]?.phase || 0;
+      const note = stage === 4 ? (Date.now() >= state.lessons[k].due ? "现在可复测" : date(state.lessons[k].due) + " 复测") : J.summary(state, k);
+      return btn("open:" + k,
+        `<div class="flex">${icon(k)}<span class="serial">0${i + 1}</span></div>
+        <h3>${item.title}</h3><p>${item.desc}</p>
+        <div class="cardfoot"><div class="actions"><div class="meter" aria-hidden="true">
+        ${[0, 1, 2, 3, 4].map(n => `<i class="${stage > n ? "on" : ""}"></i>`).join("")}</div>
+        <small class="${stage ? "green" : ""}">${note}</small></div>${ic("right", 18)}</div>`,
+        "course course-" + k);
+    }).join("")}</div>
+    <div class="sectionHead"><h2>最近错题</h2>${btn("nav:book", "全部错题 " + ic("right", 15), "text")}</div>
+    ${state.records.length ? list(state.records.slice(0, 3)) :
+      `<div class="first"><span class="tile">${ic("clipboard", 23)}</span>
+        <div><b>把自己的错题交给小白</b><p>粘贴一段 C 代码，看看它和哪些错题相似。</p></div>
+        ${btn("sample", "试用示例 " + ic("next", 16), "ghost small")}</div>`}
+    <footer>${ic("shield", 15)} 离线运行 · 代码留在本机
+      ${trials || due.length ? `<span>已试教 ${trials} 次 · ${due.length} 项待复测</span>` : ""}</footer>`;
   }
   function list(rows) {
     return `<div class="records">${rows.map((o) => `<div class="record"><div class="flex"><b>${esc(o.title)}</b>${chip(o.id)}</div><pre>${esc(o.code)}</pre><div class="flex"><small>${date(o.at)}　${o.demo ? "示例" : "手动录入"}　模型${o.prediction ? "建议 " + lessons[o.prediction].title : "未判定"}</small><div class="actions">${btn("remove:" + o.uid, "移除", "text muted")}${btn("open:" + o.id, "去教学 " + ic("next", 16), "text")}</div></div></div>`).join("")}</div>`;
@@ -96,6 +119,7 @@
   function modal(title, html) {
     dialog.innerHTML = `<div class="flex"><h2 id="modalTitle">${title}</h2>${btn("close", ic("close"), "iconbtn", 'aria-label="关闭弹窗"')}</div>${html}`;
     if (!dialog.open) dialog.showModal();
+    else dialog.querySelector("button").focus();
     dialog.scrollTop = 0;
   }
   const example = {
@@ -108,7 +132,7 @@
     modal(
       "录入错题",
       `<p>只在本机做文本匹配，不上传或执行代码。请先删去姓名和学号。</p><form id="entry" data-demo="${!!src.demo}">
- <label class="field">题目简述<input name="title" required maxlength="80" placeholder="例如，找出最高气温" value="${esc(src.title)}"></label><label class="field">出错的 C 语言代码<textarea rows="6" name="code" placeholder="粘贴关键的几行即可" required maxlength="2500">${esc(src.code)}</textarea></label><div class="flex">${btn("sample", "填入示例", "text")}<button class="solid">分析错因 ${ic("next", 17)}</button></div></form>`,
+ <label class="field">题目简述<input name="title" autocomplete="off" required maxlength="80" placeholder="例如，找出最高气温" value="${esc(src.title)}"></label><label class="field">出错的 C 语言代码<textarea rows="6" name="code" spellcheck="false" placeholder="粘贴关键的几行即可" required maxlength="2500">${esc(src.code)}</textarea></label><div class="flex">${btn("sample", "填入示例", "text")}<button class="solid">分析错因 ${ic("next", 17)}</button></div></form>`,
     );
   }
   function diagnose(x) {
@@ -176,6 +200,7 @@
     if (a === "step") return;
     if (a === "close") return dialog.close();
     if (a === "nav") {
+      if (v === "lab") J.chooseGroup("original");
       filter = "all";
       return navigate(v);
     }
@@ -254,6 +279,8 @@
     render();
   });
   document.addEventListener("input", (e) => {
+    if (e.target.form?.id === "entry") e.target.setCustomValidity("");
+    if (e.target.form?.id === "remix") $("prediction").textContent = "文本已修改，请重新预测。";
     if (e.target.form?.id === "workshop") $("trial").textContent = "";
     if (e.target.name === "note" && page === "teach") {
       state.lessons[topic].note = e.target.value;
@@ -267,15 +294,15 @@
     if (f.id === "workshop") return J.workshop.run(f);
     if (f.id === "remix") {
       $("prediction").innerHTML = J.predictRemix(f.dataset.id, d.title, d.code);
-      $("prediction").scrollIntoView({ block: "nearest" });
+      $("prediction").scrollIntoView({ block: "start" });
       return;
     }
     if (f.getAttribute("id") === "entry") {
-      if (!d.title.trim() || !d.code.trim())
-        return modal(
-          "需要题意和代码",
-          "<p>请补充有效内容。</p>" + btn("add", "重新填写", "solid"),
-        );
+      if (!d.title.trim() || !d.code.trim()) {
+        const field = f.elements[d.title.trim() ? "code" : "title"];
+        field.setCustomValidity("请填写有效内容，不能只有空格。");
+        return field.reportValidity();
+      }
       return diagnose({
         title: d.title.trim(),
         code: d.code.trim(),
