@@ -620,6 +620,8 @@ form .actions,
 }
 .record {
   overflow-wrap: anywhere;
+}
+.record:nth-child(n + 21) {
   content-visibility: auto;
   contain-intrinsic-size: auto 190px;
 }
