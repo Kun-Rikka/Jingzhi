@@ -44,11 +44,20 @@
         .map(({ item, v }) => {
           let score = 0;
           for (const [term, val] of x) score += val * (v.get(term) || 0);
-          return { item, score: Math.min(1, score) };
+          return { item, v, score: Math.min(1, score) };
         })
         .filter((n) => n.score > 0)
         .sort((a, b) => b.score - a.score)
-        .slice(0, 3);
+        .slice(0, 3)
+        .map(({ item, v, score }) => {
+          // 归一化向量的逐词乘积之和等于余弦相似度。只解释入选的近邻。
+          const evidence = [];
+          for (const [term, val] of x) {
+            if (v.has(term)) evidence.push({ term, weight: val * v.get(term) });
+          }
+          evidence.sort((a, b) => b.weight - a.weight);
+          return { item, score, evidence };
+        });
       const votes = {};
       for (const { item } of near)
         votes[item.topic] = (votes[item.topic] || 0) + 1;
