@@ -1,0 +1,135 @@
+.tabs, .key, .scorebar, .evidence, .ballot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.tabs {
+  gap: 3px;
+  padding: 4px;
+  background: #edf2f8;
+  border-radius: 12px;
+}
+.tab {
+  border-radius: 9px;
+  padding: 7px 14px;
+  font-size: 14px;
+  color: #495770;
+}
+.tab[aria-pressed="true"] {
+  background: #fff;
+  color: var(--sea);
+  box-shadow: 0 1px 4px #20385622;
+}
+.analysis {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 5%;
+  margin: 28px 0 18px;
+  font-size: 14px;
+}
+.scoreline {
+  font: 700 44px/1.2 system-ui, sans-serif;
+}
+.scoreline small {
+  font-size: 17px;
+}
+.scorebar {
+  margin: 16px 0 10px;
+  gap: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.scorebar i {
+  height: 10px;
+}
+.key span, .callout b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.key {
+  font-size: 13px;
+  gap: 14px;
+}
+.key span:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.key span:before, .scorebar i { background: #138779; }
+.key span:nth-child(2):before, .scorebar i:nth-child(2) { background: #eb9044; }
+.key span:nth-child(3):before, .scorebar i:nth-child(3) { background: #899ab5; }
+.analysis p, .matrix caption { margin-top: 14px; font-size: 13px; }
+.matrix table {
+  margin: 0;
+  border-spacing: 4px;
+  border-collapse: separate;
+  table-layout: fixed;
+}
+.matrix th, .matrix td {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  height: 34px;
+  text-align: center;
+  font-size: 13px;
+  white-space: normal;
+}
+.matrix th span { display: inline-block; }
+.matrix th:first-child { width: 22%; }
+.matrix th { font-weight: 500; }
+.matrix td { background: #f3f6fa; color: #617088; }
+.matrix button {
+  width: 100%;
+  min-height: 40px;
+  border-radius: inherit;
+  font-size: 16px;
+}
+.matrix .hit { background: #cbf1e7; color: #096253; }
+.matrix .miss { background: #ffead3; color: #974505; }
+.matrix button:hover, .matrix button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.matrix caption { caption-side: bottom; color: var(--muted); }
+.callout {
+  border-radius: 15px;
+  padding: 17px 24px;
+  margin: 0 0 18px;
+  background: #e6efff;
+  color: #234990;
+}
+.callout p { margin: 0; font-size: 14px; color: #425a83; }
+#inspection { scroll-margin-top: 12px; outline-offset: 2px; }
+.eval summary { overflow-wrap: anywhere; }
+.eval[open] > summary { margin-bottom: 10px; }
+.ballot {
+  justify-content: space-between;
+  margin-top: 13px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #edf4ff;
+}
+.neighbor { overflow-wrap: anywhere; }
+.neighbor summary { margin: 6px 0; font-size: 13px; }
+.neighbor p { font-size: 13px; }
+.evidence { margin-top: 10px; }
+.evidence span {
+  font-size: 12px;
+  border-radius: 6px;
+  background: #f0f4fa;
+  padding: 4px 7px;
+}
+.evidence code { color: var(--deep); font-weight: bold; }
+@media (max-width: 1000px) {
+  .analysis { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (max-width: 660px) {
+  .matrix th { font-size: 12px; line-height: 1.3; }
+  .matrix table { border-spacing: 2px; }
+  .tab { font-size: 13px; padding: 7px 9px; }
+  .callout { padding: 16px; }
+}

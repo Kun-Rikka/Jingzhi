@@ -34,6 +34,16 @@ src/lab.js → 画像与 CSV            src/app.js → 导航与事件
 
 **局限**　用相似文本定位候选错因，不能证明两段程序语义一致。每条只支持一个主因。题量小且题面相近，后续要使用新的题族和独立验证集，不能在这 9 题上反复改特例后再报告泛化水平。
 
+## v0.2 候选版的三个独立入口
+
+| 入口 | 数据、计算和约束 |
+| --- | --- |
+| 实验室 | scripts/sync-review.cjs 将 data/review-cases.json 原样转入 data/review.generated.js，支持直接双击。src/experiment.js 用同一批训练案例分别评估 original 和 review，构造以人工标注为行、预测为列的矩阵。每个 near[i].evidence 按两向量对应项的乘积降序，界面只展示前 6 项，全部乘积之和为相似度。改写不进训练、不落盘、不改变 CSV |
+| 教学匹配 | data/rule-phrases.js 为 3 个专题各提供 9 条自编说法。src/rule-match.js 复用 model.fit 构建独立的专题内索引，从前三个正分近邻取最高分短句对应的规则。首名低于 0.45 或与前三中最佳异类分差小于 0.10 时弃权，并做否定、数值、边界和时序检查。门槛为交互启发式，未经过真人校准。可在新行写「做法：」单独指定匹配文本。点选只改变表单，正式提交才触发 store.attempt |
+| 反例工坊 | src/workshop.js 只调用 trace。整数绝对值不超过 9999，数组或遍历长度 1 到 8，除数不能为零。自动搜索分别尝试最多 128 组负数对、8 个数组长度、80 对正整数。只展示公开试算步骤，不读隐藏验收表，不更改日志 |
+
+原组与新题组默认分别下载 jingzhi-evaluation.csv 与 jingzhi-review.csv。保留相同的五列，筛选仅影响显示。学习日志仍为 jingzhi-progress.csv。复核命令见 [README](../README.md)。[原始复核笔记](model-review.md) 描述的是 B 提交时的状态，候选版改为由生成文件供浏览器读取新组数据。
+
 ## 状态与数据流
 
 存档键为 `jingzhi:1`，标签页刷新位置是 `jingzhi:lesson`。根对象含 version、records、lessons、log。错题保存 uid、at、title、code、demo、prediction 及人工确认的 id。记录数反映已确认错题的分布，不能直接当作掌握率。
